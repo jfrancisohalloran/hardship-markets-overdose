@@ -1,0 +1,52 @@
+st_fips,state,arr_p1_persist,arrival_year,first_novel_5pct,peak_novel_share_year,order
+1,AL,2017.25,2017,2017.0,2018,same year
+2,AK,2019.25,2019,,2014,never
+4,AZ,2017.75,2017,,2017,never
+5,AR,2020.75,2020,2017.0,2017,analogues before arrival year
+6,CA,2018.25,2018,2015.0,2017,analogues before arrival year
+8,CO,2019.25,2019,,2016,never
+9,CT,2014.25,2014,2016.0,2016,analogues after arrival year
+10,DE,2016.25,2016,2017.0,2017,analogues after arrival year
+11,DC,2016.25,2016,2016.0,2016,same year
+12,FL,2015.75,2015,2016.0,2017,analogues after arrival year
+13,GA,2020.25,2020,2015.0,2017,analogues before arrival year
+15,HI,2020.25,2020,,2016,never
+16,ID,2020.25,2020,2017.0,2017,analogues before arrival year
+17,IL,2016.25,2016,2017.0,2017,analogues after arrival year
+18,IN,2015.75,2015,2016.0,2017,analogues after arrival year
+19,IA,2017.25,2017,2016.0,2016,analogues before arrival year
+20,KS,2020.25,2020,2017.0,2017,analogues before arrival year
+21,KY,2014.75,2014,2016.0,2017,analogues after arrival year
+22,LA,2019.75,2019,2017.0,2017,analogues before arrival year
+23,ME,2014.25,2014,,2016,never
+24,MD,2015.75,2015,2017.0,2017,analogues after arrival year
+25,MA,2014.25,2014,2019.0,2019,analogues after arrival year
+26,MI,2016.25,2016,2016.0,2017,same year
+27,MN,2016.25,2016,2016.0,2014,same year
+28,MS,2019.25,2019,2018.0,2018,analogues before arrival year
+29,MO,2015.75,2015,2017.0,2017,analogues after arrival year
+30,MT,2020.75,2020,,2017,never
+31,NE,2020.25,2020,,2017,never
+32,NV,2019.75,2019,2017.0,2017,analogues before arrival year
+33,NH,2014.25,2014,,2017,never
+34,NJ,2015.25,2015,2016.0,2017,analogues after arrival year
+35,NM,2019.25,2019,,2016,never
+36,NY,2015.75,2015,2015.0,2015,same year
+37,NC,2016.25,2016,2016.0,2017,same year
+38,ND,2018.75,2018,2016.0,2016,analogues before arrival year
+39,OH,2014.25,2014,2016.0,2017,analogues after arrival year
+40,OK,2020.75,2020,2017.0,2017,analogues before arrival year
+41,OR,2017.75,2017,2015.0,2017,analogues before arrival year
+42,PA,2015.25,2015,2016.0,2016,analogues after arrival year
+44,RI,2014.25,2014,2017.0,2017,analogues after arrival year
+45,SC,2016.25,2016,2016.0,2017,same year
+46,SD,2021.25,2021,,2017,never
+47,TN,2016.75,2016,2015.0,2017,analogues before arrival year
+48,TX,2020.75,2020,2016.0,2016,analogues before arrival year
+49,UT,2018.75,2018,2017.0,2017,analogues before arrival year
+50,VT,2014.75,2014,,2017,never
+51,VA,2015.25,2015,2016.0,2017,analogues after arrival year
+53,WA,2017.75,2017,2014.0,2014,analogues before arrival year
+54,WV,2015.25,2015,2016.0,2017,analogues after arrival year
+55,WI,2015.75,2015,2016.0,2017,analogues after arrival year
+56,WY,2020.75,2020,,2016,never

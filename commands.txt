@@ -1,0 +1,339 @@
+# The paper's tables and figures from the saved outputs, in this order
+python3.13 -I code/57_halfyear_outputs.py out out_h out_ref
+python3.13 code/44_supplement_tables.py out_h paper/supplement_tables.tex
+python3.13 code/45_mlm_table.py out_h paper
+python3.13 -I code/101_r1_tables.py out_ref paper/supplement_tables_k.tex
+python3.13 code/42_paper_figures.py out_h paper/figures
+
+# Each script's command line as its opening comment gives it
+
+# code/10_hdmp_parse.py
+python3 -I code/10_hdmp_parse.py <dir holding the PDFs> <out dir>
+
+# code/11_dmp_2000_2003.py
+python3 -I code/11_dmp_2000_2003.py <dir holding 03057.pdf and 04064.pdf> <out dir>
+
+# code/12_dmp_panel.py
+python3 -I code/12_dmp_panel.py <raw dir> <out dir>
+
+# code/13_ida_city_heroin.py
+(no command line: see the script's opening comment)
+
+# code/14_dmp_1997_2000.py
+python3 -I code/14_dmp_1997_2000.py <02025.pdf> <out dir>
+
+# code/15_unick_table1.py
+(no command line: see the script's opening comment)
+
+# code/16_market_city_measure.py
+python3 -I code/16_market_city_measure.py <out dir>
+
+# code/17_county_market.py
+python -I 17_county_market.py <network.npz> <market_city csv> <out csv>
+
+# code/18_network_test_graph.py
+python code/18_network_test_graph.py <dir with *.osm.pbf> <out csv>   (needs osmium, numpy, scipy)
+
+# code/19_market_distress_test.py
+python code/19_market_distress_test.py inputs <companion out folder>           input checks only; never reads a death
+python code/19_market_distress_test.py estimate <companion out folder> <companion data folder> <out dir>
+python code/19_market_distress_test.py sens <companion out folder> <companion data folder> <out dir>       the same, for the named sensitivities
+
+# code/20_sim_market_distress.py
+python code/20_sim_market_distress.py <companion out folder> <out csv> [reps] [workers]
+
+# code/21_market_distress_descriptive.py
+python code/21_market_distress_descriptive.py <companion out folder> <companion data folder> <out csv>
+
+# code/22_distress_components.py
+python code/22_distress_components.py <companion out folder> <companion data folder> <out csv>
+
+# code/23_gateway_distress.py
+python code/23_gateway_distress.py inputs <companion out folder>
+python code/23_gateway_distress.py sim <companion out folder> <out csv> <reps> <workers>       fake outcomes only
+python code/23_gateway_distress.py estimate <companion out folder> <companion data folder> <out dir>
+
+# code/24_trade_shock.py
+python code/24_trade_shock.py inputs <companion out folder> <ADH dta dir>
+python code/24_trade_shock.py sim <companion out folder> <ADH dta dir> <out csv> <reps>     fake outcomes only
+python code/24_trade_shock.py estimate <companion out folder> <ADH dta dir> <companion data folder> <pooled export dir> <out dir>
+
+# code/25_trade_followup.py
+python code/25_trade_followup.py inputs <companion out folder> <ADH dta dir>
+python code/25_trade_followup.py sim <companion out folder> <ADH dta dir> <out csv> <reps>     fake outcomes only
+python code/25_trade_followup.py estimate <companion out folder> <ADH dta dir> <companion data folder> <out dir>
+
+# code/26_plant_inputs.py
+python code/26_plant_inputs.py <cbp raw dir> <county_cz.csv> <out pickle>
+
+# code/26_plant_loss.py
+python code/26_plant_loss.py <companion out folder> <ADH dta dir> <CBP long pickle> <out csv>
+
+# code/27_england_wales.py
+python code/27_england_wales.py <england_wales raw dir> <out csv>
+
+# code/28_place_history.py
+python code/28_place_history.py <england_wales raw dir> <companion out folder> <ADH dta dir> <companion data folder> <out csv>
+
+# code/29_combined_us.R
+Rscript code/29_combined_us.R <frame.csv> <earlier deaths csv> <out csv> [lib]
+
+# code/29_combined_us_inputs.py
+python code/29_combined_us_inputs.py <companion out folder> <ADH dta dir> <out csv>
+
+# code/29_urban_check.R
+Rscript code/29_urban_check.R <frame.csv> <earlier deaths csv> <out csv> [lib]
+
+# code/30_europe_distress.py
+python code/30_europe_distress.py <eurostat_regional dir> <products v15 dir> <out csv>
+
+# code/31_other_settings_distress.py
+python code/31_other_settings_distress.py <canada_scotland dir> <products v15 dir> <england_wales raw dir> <out csv> [<NRS workbook with Table_C4>]
+
+# code/32_urbanness_unsuppressed.py
+python code/32_urbanness_unsuppressed.py <companion unsuppressed folder> <frame.csv> <earlier deaths csv> <out csv>
+
+# code/33_distress_after_supply.R
+Rscript code/33_distress_after_supply.R <frame.csv> <companion unsuppressed folder> <out csv> <half-year clock csv> [lib]
+
+# code/34_canada_supply_spread.py
+python code/34_canada_supply_spread.py <canada_scotland dir> <health_canada_das dir> <out csv>
+
+# code/35_age_race_check.py
+python code/35_age_race_check.py <companion out folder> <ADH dta dir> <companion data folder> <census_asrh dir> <companion unsuppressed folder> <frame.csv> <demography csv> <out csv>
+
+# code/35_age_race_panel.R
+Rscript code/35_age_race_panel.R <frame.csv> <demography csv> <out csv> [lib]
+
+# code/36_within_race.R
+Rscript code/36_within_race.R <wonder_race dir> <frame.csv> <demography csv> <out csv> [lib]
+
+# code/37_medicaid.R
+Rscript code/37_medicaid.R <frame.csv> <kff dates csv> <sahie csv> <out csv> [lib]
+
+# code/38_multilevel_inputs.py
+python code/38_multilevel_inputs.py <companion out folder> <ADH dta dir> <frame.csv> <earlier deaths csv> <demography csv> <out dir>
+
+# code/38_multilevel_summary.R
+Rscript code/38_multilevel_summary.R <fit dir> <out prefix>
+
+# code/38_multilevel_us.R
+Rscript code/38_multilevel_us.R <data dir> <task> <out dir>     task: panel:cell, for example windows:1 or years:imputed, or windows:1x9 for later deaths hidden at 1 and earlier deaths hidden at 9; placebo:<i>; boot:<i>; period; split
+
+# code/39_scale_ladder.py
+python code/39_scale_ladder.py <companion out folder> <ADH dta dir> <eurostat_regional dir> <products v15 dir> <canada_scotland dir> <england_wales dir> <out csv> <units csv>
+
+# code/40_multilevel_settings.R
+Rscript code/40_multilevel_settings.R <units csv from 39_scale_ladder.py> <out csv>
+
+# code/41_two_geographies.py
+python code/41_two_geographies.py <eurostat_regional dir> <products v15 dir> <companion out folder> <ADH dta dir> <england_wales dir> <canada_scotland dir> <out csv>
+
+# code/42_paper_figures.py
+python code/42_paper_figures.py <out dir> <figure dir>
+
+# code/43_relative_absolute.py
+python code/43_relative_absolute.py <companion out folder> <england_wales dir> <out csv>
+
+# code/44_supplement_tables.py
+python code/44_supplement_tables.py <out dir> <tex out>
+
+# code/45_mlm_table.py
+python code/45_mlm_table.py <out dir> <tex dir>     writes table_mlm_lasting.tex and table_mlm_timing.tex
+
+# code/46_index_2010.py
+python -I code/46_index_2010.py <acs_county_2012 raw dir> <companion out folder> <out csv>
+
+# code/47_index_2010_gradients.py
+python code/47_index_2010_gradients.py <companion out folder> <index_2010 csv> <out csv>
+
+# code/48_index_2010_arrival.R
+Rscript code/48_index_2010_arrival.R <frame.csv> <half-year clock csv> <index_2010 csv> <out csv> [lib]
+
+# code/49_index_2010_multilevel.R
+Rscript code/49_index_2010_multilevel.R <data dir> <panel:cell> <out dir> <index_2010 csv> <38_multilevel_us.R>
+Rscript code/49_index_2010_multilevel.R <data dir> summary <out dir>          writes index_2010_multilevel.csv from the saved fits
+
+# code/50_cvd_coding_check.py
+python code/50_cvd_coding_check.py <wonder_cvd_drug dir> <companion out folder> <out csv>
+
+# code/53_two_checks.py
+python3.13 -I code/53_two_checks.py <companion out folder> <wonder_pooled dir> <out csv>
+
+# code/54_arrival_fixed_span.py
+python3.13 -I code/54_arrival_fixed_span.py <wonder_state_year_t404 dir> <wonder_state_month dir> <out dir of this paper> <out csv>
+
+# code/55_ml_halfyear.R
+(no command line: see the script's opening comment)
+
+# code/55_review_reruns.R
+Rscript 55_review_reruns.R <frame.csv> <half-year clock csv> <out dir> <sims> [lib]
+
+# code/56_border_distance_multilevel.R
+Rscript 56_border_distance_multilevel.R <data dir> <windows:cell> <out dir> <border csv: fips, tt_poe_log> <38_multilevel_us.R>
+Rscript 56_border_distance_multilevel.R <data dir> summary <out dir>
+
+# code/57_halfyear_outputs.py
+python3.13 -I code/57_halfyear_outputs.py <out dir> <out_h dir>
+
+# code/58_europe_outcome_shares.py
+python -I code/58_europe_outcome_shares.py <folder with nat_TOXICO.json and nat_X40-X49.json> <out csv> [<LaTeX table for the supplement>]
+
+# code/59_scotland_councils.py
+python -I code/59_scotland_councils.py <aps csv> [<NRS drug-related deaths workbook with Table_C4>]
+
+# code/60_dropped_counties.py
+python -I code/60_dropped_counties.py <est00all.dat> <county_base.csv>
+
+# code/61_late_states.py
+python -I code/61_late_states.py <analogue_state_timing.csv> <arrival_dates_uncertainty.csv>
+
+# code/62_lasting_share.py
+python -I code/62_lasting_share.py paper/supplement_tables.tex
+
+# code/63_multilevel_review.R
+Rscript code/63_multilevel_review.R <data dir> <set>:<panel>:<cell> <out dir> <38_multilevel_us.R>
+
+# code/64_shapley.R
+Rscript code/64_shapley.R <order fit dir> <out csv>
+
+# code/65_county_review.R
+Rscript code/65_county_review.R <frame.csv> <half-year clock csv> <out dir> <sims> [<index_2010 csv> | none] [lib]
+
+# code/66_ml_noeffect_sim.R
+Rscript code/66_ml_noeffect_sim.R <half-year data dir> <first world> <last world> <out dir> <38_multilevel_us.R> [imputed]
+
+# code/67_sim_summary.py
+python -I code/67_sim_summary.py <noeffect_sim_designs_draws.csv from code/65> <folder of ml_noeffect_*.csv from code/66> <out csv>
+
+# code/72_division_extract.R
+Rscript code/72_division_extract.R <division dir> <out csv>
+
+# code/73_check.R
+Rscript code/73_check.R <data dir> <clock csv> <paper csv> <code/73 out dir> <check out dir> [stage: all | d1 | d2]
+
+# code/73_check_jk.R
+Rscript code/73_check_jk.R <data dir> <clock csv> <check out dir> [part: all | d1]
+
+# code/73_staggered_gradient.R
+Rscript code/73_staggered_gradient.R <data dir> <clock csv> <paper csv> <out dir> [stage: all | anchor | d2 (reuses a_d1_estimates.csv)]
+
+# code/74_arrival_first_detection.R
+Rscript code/74_arrival_first_detection.R <series csv | extract dir> <out dir>
+
+# code/74b_arrival_dates_between_states.py
+python3.13 -I code/74b_arrival_dates_between_states.py $R/wonder_state_year_t404/20261112 $R/wonder_state_month/20261106 \
+out out_ref/strengthen/b_arrival_halfyear.csv out_ref/strengthen
+
+# code/74c_county_twfe_dates.R
+Rscript code/74c_county_twfe_dates.R <frame.csv> <b_arrival_halfyear.csv> <out/arrival_halfyear_designs.csv> <out dir>
+
+# code/75_ct_towns.py
+python3.13 -I code/75_ct_towns.py <deaths rows.csv> <sf3 raw dir> <sf3 table matrix txt> <popest raw dir> <companion county_analysis.csv> <out dir> [<panel csv>]
+
+# code/75b_ct_towns_check.R
+Rscript code/75b_ct_towns_check.R <panel csv> <takeover year> <out csv>
+
+# code/77_lims_arrival.py
+python3.13 -I code/77_lims_arrival.py $R/dea_lims/20261101/DEA_LIMS_PublicUseFile_README_v4.xlsx \
+$R/wonder_state_year_t404/20261112 $R/wonder_state_month/20261106 out out_ref/strengthen/b_arrival_halfyear.csv out_ref/strengthen
+
+# code/79_gradient_by_year_2024.R
+Rscript code/79_gradient_by_year_2024.R data/strengthen $R/wonder_county_year/20261109/wonder_county_year_t404.tsv out_ref/strengthen/e_gradient_by_year.csv
+
+# code/80_ma_towns.py
+python3.13 -I code/80_ma_towns.py <towns docx dir> <sf3 ma raw dir> <sf3 table matrix txt> <popest raw dir> <companion county_analysis.csv> <out dir>
+
+# code/80b_ma_towns_check.R
+Rscript code/80b_ma_towns_check.R data/strengthen/f_ma_panel.csv out_ref/strengthen/f_ma_check_fixest.csv
+
+# code/81_placebo_maps.py
+python -I code/81_placebo_maps.py <folder holding the companion study's network.npz> <counties.csv from code/38> <counties.csv to write>
+
+# code/83_indiana_market.py
+python code/83_indiana_market.py <lab csv> <counties.csv> <panel_windows.csv> <out dir>
+
+# code/83b_indiana_check.R
+Rscript code/83b_indiana_check.R out_ref/strengthen/g_in_panel.csv out_ref/strengthen/g_in_check_fixest.csv
+
+# code/84_event_time_gradient.R
+Rscript code/84_event_time_gradient.R data/strengthen $R/wonder_county_year/20261109/wonder_county_year_t404.tsv out_ref/strengthen
+
+# code/85_state_slopes.R
+Rscript code/85_state_slopes.R data/strengthen out_ref/strengthen
+
+# code/86_powder_unweighted.py
+python3.13 -I code/86_powder_unweighted.py $R/wonder_state_year_t404/20261112 out companion/out/heroin_market_state.csv out_ref/strengthen/j_powder_unweighted.csv
+
+# code/87_no_drug_named.py
+python3.13 -I code/87_no_drug_named.py $R/wonder_state_year_unspecified/20261127 $R/wonder_state_year_t404/20261112 out \
+companion/out/heroin_market_state.csv out_ref/strengthen/k_no_drug_named.csv
+
+# code/91_random_fills.R
+Rscript code/91_random_fills.R <frame.csv> <half-year clock csv> <out dir> <first draw> <last draw> [lib]
+
+# code/92_random_fills_summary.py
+python3.13 -I code/92_random_fills_summary.py out_ref/rfill
+
+# code/93_sci_regions.py
+python3.13 -I code/93_sci_regions.py <counties.csv from code/38> <us_counties.csv, the SCI county file> <regions csv to write>
+
+# code/94_sci_fit.R
+Rscript 94_sci_fit.R <data dir of code/38> <sci_regions.csv> <out dir> <map: sci10, sci22 or sci50> <hidden value: 1, 5 or 9> <38_multilevel_us.R>
+
+# code/94_sci_summary.R
+Rscript 94_sci_summary.R <code/38 out dir> <sci out dir> <csv to write>
+
+# code/95_sci_placebo_outcomes.R
+Rscript 95_sci_placebo_outcomes.R <counties.csv with placebo0-199> <sci_regions.csv> <dir with ucd_*_2010_2020_county.tsv> <csv to write>
+
+# code/96_stride_origin.py
+python3.13 -I code/96_stride_origin.py <stride_records.csv.gz> <out/dmp_city_share_2000_2003.csv> <wonder_state_year_t404 dir>
+
+# code/97_fixed_span_calendar.py
+python3.13 -I code/97_fixed_span_calendar.py <wonder_state_year_t404 dir> <out_h dir> <out csv>
+
+# code/98_event_netcal_null.R
+Rscript code/98_event_netcal_null.R <frame.csv> <half-year clock csv> <out dir> <worlds>
+
+# code/98b_event_netcal_2024.R
+Rscript code/98b_event_netcal_2024.R data/strengthen <wonder county-year tsv, 2018 on> <out dir> <worlds>
+
+# code/99_r1_within.R
+Rscript code/99_r1_within.R data/strengthen out_ref/r1
+
+# code/100_placebo_k_summary.R
+Rscript 100_placebo_k_summary.R <code/38 out dir, with placebo_<i>.rds> <sci out dir> <placebo-k out dir> <csv to write>
+
+# code/100_placebo_maps_k.py
+python -I code/100_placebo_maps_k.py <folder holding the companion study's network.npz> <counties.csv from code/38> <regions csv to write> [maps per size]
+
+# code/101_r1_tables.py
+python3.13 -I code/101_r1_tables.py <paper folder's out_ref> <paper/supplement_tables_k.tex>
+
+# code/102_heroin_prices_1987.R
+Rscript 102_heroin_prices_1987.R <ICPSR 06567-0002-Data.por> <market_effects.csv> <market_city_2000_2003.csv> <out dir>
+
+# code/102_market_effects.R
+Rscript 102_market_effects.R <data dir with counties.csv and panel_windows.csv> <csv to write>
+
+# code/102b_price_known_positive.R
+Rscript 102b_price_known_positive.R <ICPSR 06567-0002-Data.por> <market_effects.csv> <market_city_2000_2003.csv>
+
+# code/103_noeffect_added_terms.R
+Rscript code/103_noeffect_added_terms.R <frame.csv> <half-year clock csv> <out dir> <first world> <last world>
+
+# code/104_ct_opioid_towns.py
+python3.13 -I code/104_ct_opioid_towns.py data/strengthen/c_ct/c_panel.csv out_ref/r1/ct_opioid_towns.csv
+
+# code/105_between_state_rivals.py
+python3.13 -I code/105_between_state_rivals.py <wonder_state_year_t404 dir> <out dir of this paper> <state_policy_wide.csv> <out csv> [<system csv>]
+
+# code/106_death_certificate_datings.R
+Rscript code/106_death_certificate_datings.R <frame.csv> <half-year arrival csv> <wonder_state_year_t404 dir> <wonder_state_year_unspecified dir> <out dir>
+
+# code/107_pooled_pull_variance.R
+Rscript code/107_pooled_pull_variance.R <counties.csv> <out csv> <label=pooled tsv> [<label=pooled tsv> ...]
+
+# code/108_pooled_hardship_share.R
+Rscript code/108_pooled_hardship_share.R <counties.csv> <out csv> <label=pooled tsv> [<label=pooled tsv> ...]
