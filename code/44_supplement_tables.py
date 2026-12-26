@@ -141,7 +141,7 @@ def levels(o):
         rows.append([f"Change, {lab}"] + [num(p.distress["none", 2017] - p.distress["none", a]), span(f"{a} to 2017")] + [num(p.distress[b, 2017] - p.distress[b, a]) for b in CELLS[1:]])
     t2 = table("Economic distress coefficient by window (log rate per SD), with the controls, from separate cross-classified models of each three-year window, and its change.",
                "tab:s_period", "lrrrrr", "Window & No value & 95\\% interval & Hidden 1 & 5 & 9", rows,
-               NOVAL + f" The intervals come from {int(iv.draws.min()):,} replicates that resample states. They are wider than the standard errors in parentheses, the model's own, would give.")
+               NOVAL + f" The intervals come from {int(iv.draws.min()):,} replicates that resample states. The standard errors in parentheses are the model's own and are smaller.")
     return t1 + t2
 
 

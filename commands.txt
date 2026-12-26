@@ -8,6 +8,7 @@ python3.13 -I code/111_r2_tables.py out_ref paper/supplement_tables_l.tex
 python3.13 -I code/117_r3_tables.py out_ref out_h paper/supplement_tables_m.tex
 python3.13 -I code/124_v55_tables.py out_ref out_h paper/supplement_tables_n.tex
 python3.13 -I code/136_v56_tables.py out_ref paper/supplement_tables_o.tex
+python3.13 -I code/137_metro_figure.py out_ref paper/figures
 python3.13 code/42_paper_figures.py out_h paper/figures
 
 # Each script's command line as its opening comment gives it
@@ -437,3 +438,6 @@ Rscript code/134b_metro_county_effects.R <data/strengthen> <all-drug county-year
 
 # code/136_v56_tables.py
 python3.13 -I code/136_v56_tables.py <paper folder's out_ref> <paper/supplement_tables_o.tex>
+
+# code/137_metro_figure.py
+python code/137_metro_figure.py <out_ref dir> <figure dir>
