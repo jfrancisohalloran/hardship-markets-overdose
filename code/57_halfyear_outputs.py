@@ -6,7 +6,8 @@ folder, out_h/, that the paper's build reads: every file of out/ is linked into 
 
   multilevel_us_variance.csv, multilevel_us_removed.csv, multilevel_us_coefs.csv   years panel replaced by the half-year refits
   distress_after_supply_results.csv   two runs added for synthetic opioids: "half-year clock, stacked" and
-                                      "half-year clock, distress by connectivity"
+                                      "half-year clock, distress by connectivity"; and the rows on the older annual dates given
+                                      five decimals (code/126)
 
 The windows panel and every other run are unchanged. out/ keeps the older results.
 
@@ -58,11 +59,16 @@ REF = {"multilevel_years_calendar.csv", "noeffect_all_designs_summary.csv", "sha
        # 2026-12-02: regions drawn from social ties (code/94, code/95), Table S50
        "sci/sci_summary.csv", "sci/sci_placebo_outcomes.csv",
        # 2026-12-05: placebo maps of 10 and 50 regions (code/100), Table S50
-       "sci/plk/placebo_k_summary.csv"}
+       "sci/plk/placebo_k_summary.csv",
+       # 2026-12-24: the gradient by years since arrival with a gradient for each state (code/121), Table S44, and the interval of the
+       # gradient by window (code/122), Table S7; code/120 adds the multilevel models with no value for hidden counts to the files themselves
+       "no_value/own_arrival.csv", "no_value/own_towns.csv", "no_value/checks/slopes.csv"}
+# the county design with no value chosen, for Figure 2: r2/own_arrival.csv would link under the name of code/121's file, so it gets its own
+NAMES = {"r2/no_fill_bootstrap.csv": "ref_no_fill_bootstrap.csv", "r2/own_arrival.csv": "ref_no_fill_arrival.csv"}
 if len(sys.argv) > 3:
     r = pathlib.Path(sys.argv[3]).resolve()
-    for name in REF:
-        f, t = r / name, h / ("ref_" + pathlib.Path(name).name)
+    for name in sorted(REF | set(NAMES)):
+        f, t = r / name, h / NAMES.get(name, "ref_" + pathlib.Path(name).name)
         if t.is_symlink() or t.exists():
             t.unlink()
         if f.exists():
@@ -103,6 +109,15 @@ pd.concat([c0[c0.panel != "years"], c[c0.columns]]).to_csv(h / "multilevel_us_co
 
 # county designs
 s0 = pd.read_csv(o / "distress_after_supply_results.csv")
+if len(sys.argv) > 3:      # 2026-12-24: code/33 saved three decimals, so four cells of Table S8 were rounded twice
+    fine = pd.read_csv(pathlib.Path(sys.argv[3]) / "no_value/older_dates.csv", dtype={"bound": str})
+    key = lambda t: t.run + "|" + t.outcome + "|" + t.bound.fillna("") + "|" + t.term
+    fine, at = fine.set_index(key(fine)), key(s0)
+    hit = at.isin(fine.index)
+    assert hit.sum() == len(fine) == 28
+    for k in ("b", "se"):
+        assert (s0.loc[hit, k] - at[hit].map(fine[k])).abs().max() < .0006, "code/126 doesn't reproduce code/33"
+        s0.loc[hit, k] = at[hit].map(fine[k])
 d = pd.read_csv(o / "arrival_halfyear_designs.csv")
 check = d[d.run == "half-year dates, net of calendar"].merge(s0[(s0.run == "half-year clock, net of calendar") & (s0.outcome == "synthetic")].assign(
     term=lambda t: t.term.map({"econ_distress": "hardship", "interstate": "interstate"}), bound=lambda t: t.bound.astype(float)), on=["bound", "term"], suffixes=("", "_old"))

@@ -2,8 +2,8 @@
 
 Two tables: lasting differences between places (all overdoses, seven windows) and change after arrival (synthetic opioids by year). Within each,
 the models differ only in the block added, so the change in each variance component measures what that block explains.
-Written straight from the saved results of code/38_multilevel_summary.R, so no number is retyped. The body uses imputed hidden
-cells; the notes give the ranges with hidden cells at 1, 5 and 9 and the state bootstrap. Model estimates only; no death counts.
+Written straight from the saved results, so no number is retyped. The body is the models without a value for hidden
+counts (code/118 to 120), and Tables S3 to S5 give the same models with every hidden count at 1, 5 and 9. Model estimates only; no death counts.
 
   python code/45_mlm_table.py <out dir> <tex dir>     writes table_mlm_lasting.tex and table_mlm_timing.tex
 """
@@ -20,7 +20,7 @@ def dec(x, d=3):
     """Coefficients and variances, without the leading zero, as in the text."""
     s = f"{abs(x):.{d}f}"
     s = s[1:] if s.startswith("0.") else s
-    return f"$-${s}" if round(x, d) < 0 else s
+    return f"$-${s}" if x < 0 and float(s) else s      # the sign follows the printed digits
 
 
 def pct(x):
@@ -51,7 +51,7 @@ def main(o, d):
     br = pd.read_csv(o / "multilevel_us_boot_removed.csv", index_col=0)
 
     def coef(panel, spec, term):
-        k = (panel, "imputed", spec, term)
+        k = (panel, "none", spec, term)
         return f"{dec(c.loc[k, 'b'])} ({dec(c.loc[k, 'se'])})"
 
     def block(panel, specs, t, removed, added):
@@ -61,13 +61,13 @@ def main(o, d):
         rows += [group("Variance, log scale")]
         for lab, k in (("National path", "var_time"), ("State", "st"), ("Drug market", "market.1"), ("County", "fips"),
                        (f"State $\\times$ {t}", "st.tf"), (f"Market $\\times$ {t}", "market.tf"), (f"County $\\times$ {t}", "fips.tf")):
-            rows.append([f"\\quad {lab}"] + [dec(v.loc[(panel, "imputed", s), k], 4) for s in specs])
+            rows.append([f"\\quad {lab}"] + [dec(v.loc[(panel, "none", s), k], 4) for s in specs])
         rows += [group("Share of variance, \\%")]
         for lab, k in (("National path", "time"), ("Lasting place", "lasting_place"), (f"Place $\\times$ {t}", "place_by_time")):
-            rows.append([f"\\quad {lab}"] + [pct(v.loc[(panel, "imputed", s), k]) for s in specs])
+            rows.append([f"\\quad {lab}"] + [pct(v.loc[(panel, "none", s), k]) for s in specs])
         rows += [group("Variance removed, \\%")]
         for lab, k in removed:
-            rows.append([f"\\quad {lab}"] + ["" if s not in FROM else pct(r.loc[(panel, "imputed", FROM[s], s), k]) for s in specs])
+            rows.append([f"\\quad {lab}"] + ["" if s not in FROM else pct(r.loc[(panel, "none", FROM[s], s), k]) for s in specs])
         return rows
 
     def rng(panel, frm, to, k):
@@ -78,15 +78,15 @@ def main(o, d):
                      [("Lasting place", "lasting_place"), ("State", "state"), ("Drug market", "market"), ("County", "county"), ("Place $\\times$ window", "place_by_time")],
                      [["\\quad Economic distress", "", "", coef("windows", "distress", "distress"), ""],
                       ["\\quad Interstate access", "", "", "", coef("windows", "connect", "interstate")],
-                      ["\\quad Mail closeness", "", "", "", coef("windows", "connect", "mail_near")]])
+                      ["\\quad Nearness to a mail facility", "", "", "", coef("windows", "connect", "mail_near")]])
     # 2026-11-11, version 7: the ranges across hidden-count treatments and the bootstrap left the note, since the text gives
     # them (Tables S3-S5 hold every value); the states named as the 48 contiguous states and the District of Columbia.
     note_l = ("Cross-classified Poisson models with log person-years as the offset and random intercepts for state, drug market and county, each also by window; "
-              "the county-by-window term is observation-level. The four models share the sample, outcome, random effects and imputed hidden counts. "
+              "the county-by-window term is observation-level. The four models share the sample, outcome and random effects, with no value chosen for hidden counts. "
               "Model 2 adds the controls, and models 3 and 4 each add one block to model 2: economic distress, or connectivity. "
               "National path is the variance of the window effects, and shares are of it plus all random intercepts, on the log scale. The lasting share, "
               "state plus market plus county, is also the correlation between two windows of a county. Variance removed is $1-\\sigma^2_{\\text{with}}/\\sigma^2_{\\text{without}}$, "
-              "relative to the model each one adds to, and a negative value means the component grew. "
+              "relative to the model each one adds to, and a negative value means a larger component. "
               "3,055 counties in the 48 contiguous states and the District of Columbia, and 22 drug markets: 21,385 county-windows, 45\\% of them with hidden counts.")
 
     # 2026-11-19: connectivity after arrival, model 7, moved to the Supplement under the rule shared with the companion county study
@@ -95,9 +95,9 @@ def main(o, d):
                     [("Place $\\times$ year", "place_by_time"), ("State $\\times$ year", "state_time"), ("Market $\\times$ year", "market_time"), ("County $\\times$ year", "county_time")],
                     [["\\quad Economic distress $\\times$ after", "", coef("years", "post_distress", "distress:post")]])
     note_t = ("Random effects as in Table~\\ref{tab:mlm_lasting}, by year; the county-by-year term is observation-level. After is the share of each year "
-              "that follows fentanyl's arrival in the state, by the half-year dates, and national path is the variance of the year effects. Model 5 has year effects, the controls, economic distress, connectivity, overdose deaths in 1985--1998, the indicator "
-              "and the controls interacted with it, and model 6 adds economic distress interacted with the indicator. "
-              "The two models share the sample, outcome, random effects and imputed hidden counts. Shares and variance removed are as in "
+              "that follows fentanyl's arrival in the state, by the half-year dates, and national path is the variance of the year effects. Model 5 has year effects, the controls, economic distress, connectivity, overdose deaths in 1985--1998, After "
+              "and the controls interacted with it, and model 6 adds economic distress interacted with After. "
+              "The two models share the sample, outcome and random effects, with no value chosen for hidden counts. Shares and variance removed are as in "
               "Table~\\ref{tab:mlm_lasting}, relative to model 5. Both leave out year-specific slopes on the predictors, which Fig.~\\ref{fig:arrival} and Table S8 add; connectivity after arrival is in Table S5. "
               "3,055 counties in the 48 contiguous states and the District of Columbia, and 22 drug markets: 33,605 county-years, 37\\% of them with hidden counts.")
 

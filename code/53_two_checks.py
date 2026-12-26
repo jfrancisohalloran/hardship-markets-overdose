@@ -8,7 +8,7 @@ B. Does the within-state hardship gradient survive without work disability? The 
    of the other five parts, and the within-state models are refitted with the six-part index, the five-part index and
    disability alone.
 
-  python3.13 -I code/53_two_checks.py <companion out folder> <wonder_pooled dir> <out csv>
+  python3.13 -I code/53_two_checks.py <companion out folder> <wonder_pooled dir> out/two_checks_2026-11-12.csv
 """
 import importlib.util
 import pathlib

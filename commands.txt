@@ -1,8 +1,13 @@
 # The paper's tables and figures from the saved outputs, in this order
 python3.13 -I code/57_halfyear_outputs.py out out_h out_ref
+python3.13 -I code/120_no_value_results.py out_ref out_h
 python3.13 code/44_supplement_tables.py out_h paper/supplement_tables.tex
 python3.13 code/45_mlm_table.py out_h paper
-python3.13 -I code/101_r1_tables.py out_ref paper/supplement_tables_k.tex
+python3.13 -I code/101_r1_tables.py out_ref out_h paper/supplement_tables_k.tex
+python3.13 -I code/111_r2_tables.py out_ref paper/supplement_tables_l.tex
+python3.13 -I code/117_r3_tables.py out_ref out_h paper/supplement_tables_m.tex
+python3.13 -I code/124_v55_tables.py out_ref out_h paper/supplement_tables_n.tex
+python3.13 -I code/136_v56_tables.py out_ref paper/supplement_tables_o.tex
 python3.13 code/42_paper_figures.py out_h paper/figures
 
 # Each script's command line as its opening comment gives it
@@ -158,7 +163,7 @@ Rscript code/49_index_2010_multilevel.R <data dir> summary <out dir>          wr
 python code/50_cvd_coding_check.py <wonder_cvd_drug dir> <companion out folder> <out csv>
 
 # code/53_two_checks.py
-python3.13 -I code/53_two_checks.py <companion out folder> <wonder_pooled dir> <out csv>
+python3.13 -I code/53_two_checks.py <companion out folder> <wonder_pooled dir> out/two_checks_2026-11-12.csv
 
 # code/54_arrival_fixed_span.py
 python3.13 -I code/54_arrival_fixed_span.py <wonder_state_year_t404 dir> <wonder_state_month dir> <out dir of this paper> <out csv>
@@ -309,7 +314,7 @@ Rscript 100_placebo_k_summary.R <code/38 out dir, with placebo_<i>.rds> <sci out
 python -I code/100_placebo_maps_k.py <folder holding the companion study's network.npz> <counties.csv from code/38> <regions csv to write> [maps per size]
 
 # code/101_r1_tables.py
-python3.13 -I code/101_r1_tables.py <paper folder's out_ref> <paper/supplement_tables_k.tex>
+python3.13 -I code/101_r1_tables.py <paper folder's out_ref> <paper folder's out_h> <paper/supplement_tables_k.tex>
 
 # code/102_heroin_prices_1987.R
 Rscript 102_heroin_prices_1987.R <ICPSR 06567-0002-Data.por> <market_effects.csv> <market_city_2000_2003.csv> <out dir>
@@ -337,3 +342,98 @@ Rscript code/107_pooled_pull_variance.R <counties.csv> <out csv> <label=pooled t
 
 # code/108_pooled_hardship_share.R
 Rscript code/108_pooled_hardship_share.R <counties.csv> <out csv> <label=pooled tsv> [<label=pooled tsv> ...]
+
+# code/110_round2_censored.R
+Rscript code/110_round2_censored.R data/strengthen out_ref/r1/county out_ref/r2
+
+# code/110b_round2_between.py
+python3.13 -I code/110b_round2_between.py <stride_records.csv.gz> <wonder_state_year_t404 dir> <out_h dir> <heroin_market_state.csv> <out csv>
+
+# code/111_r2_tables.py
+python3.13 -I code/111_r2_tables.py <paper folder's out_ref> <paper/supplement_tables_l.tex>
+
+# code/112_no_fill_bootstrap.R
+Rscript code/112_no_fill_bootstrap.R data/strengthen <out csv> <first draw> <last draw>
+
+# code/113_event_time_hidden.R
+Rscript code/113_event_time_hidden.R <data/strengthen> <county-year tsv> <state totals folder> <out folder> est
+Rscript code/113_event_time_hidden.R <data/strengthen> <county-year tsv> <state totals folder> <out folder> boot <first> <last>
+Rscript code/113_event_time_hidden.R <data/strengthen> <county-year tsv> <state totals folder> <out folder> sum <boot csv> [<boot csv> ...]
+
+# code/114_zone_weights.R
+Rscript code/114_zone_weights.R data/strengthen <county file of all overdose deaths, 2010-2020> out_ref/strengthen
+
+# code/115_scotland_without_glasgow.py
+python -I code/115_scotland_without_glasgow.py <canada_scotland dir> <NRS workbook with Table_C4> <out csv>
+
+# code/116_arrival_totals.R
+Rscript code/116_arrival_totals.R <data/strengthen> <county-year tsv> <state totals folder> <out folder> est
+Rscript code/116_arrival_totals.R <data/strengthen> <county-year tsv> <state totals folder> <out folder> boot <first> <last>
+Rscript code/116_arrival_totals.R <data/strengthen> <county-year tsv> <state totals folder> <out folder> sum <boot csv> [...]
+
+# code/117_r3_tables.py
+python3.13 -I code/117_r3_tables.py <paper folder's out_ref> <paper folder's out_h> <paper/supplement_tables_m.tex>
+
+# code/118_no_value_model.py
+(no command line: see the script's opening comment)
+
+# code/119_no_value_fits.py
+python -I 119_no_value_fits.py <data folder> <extras folder> <out folder> <task> [arguments]
+
+# code/120_no_value_results.py
+python -I code/120_no_value_results.py <out_ref> <out_h>
+
+# code/121_own_gradients.R
+Rscript 121_own_gradients.R <data/strengthen> <t404 county-year tsv> <state totals folder> <all-drug county-year tsv> <out> <part> <mode> [...]
+
+# code/122_hidden_count_checks.py
+python -I 122_hidden_count_checks.py <data folder> <out folder> <task> [arguments]
+
+# code/123_towns_own_gradient.R
+Rscript code/123_towns_own_gradient.R <Connecticut town panel, code/75> <Massachusetts town panel, code/80> <out csv>
+
+# code/124_v55_tables.py
+python3.13 -I code/124_v55_tables.py <paper folder's out_ref> <paper folder's out_h> <paper/supplement_tables_n.tex>
+
+# code/125_index_correlations.py
+python3.13 -I code/125_index_correlations.py <counties.csv from code/38> <csv to write>
+
+# code/126_older_dates.R
+Rscript code/126_older_dates.R <frame.csv> <out csv>
+
+# code/127_laplace_check.R
+Rscript 127_laplace_check.R fit <data dir with counties.csv and panel_windows.csv> <out dir> <base | ctl | distress> <1 | 5 | 9>
+Rscript 127_laplace_check.R sum <out dir> <csv to write>
+
+# code/128_between_states_by_date.py
+python3.13 -I code/128_between_states_by_date.py $R/wonder_state_year_t404/20261112 data/strengthen \
+companion/out/heroin_market_state.csv out_h/two_geographies_us_states_hidden1.csv out_ref/r1/r1_between_states.csv
+
+# code/129_county_design_by_date.R
+Rscript code/129_county_design_by_date.R data/strengthen/b $R/wonder_state_year_t404/20261112 out_ref/r1/county
+
+# code/130_towns_same_years.py
+python3.13 -I code/130_towns_same_years.py data/strengthen/c_ct/c_panel.csv data/strengthen/f_ma_panel.csv out_ref/r1/r1_towns.csv
+
+# code/131_without_nc_2023.py
+python3.13 -I code/131_without_nc_2023.py out_ref/no_value out_ref/no_value/without_nc_2023 $R/wonder_state_year_t404/20261112 \
+out_h/two_geographies_us_states_hidden1.csv out_ref/no_value/without_nc_2023/moves.csv
+
+# code/132_metro_gradient.py
+python -I code/132_metro_gradient.py <data folder> <all-drug county-year tsv> <T40.4 county-year tsv> <out folder> <task> [arguments]
+
+# code/133_two_kinds_of_death.py
+python -I code/133_two_kinds_of_death.py <data folder> <all-drug county-year tsv> <T40.4 county-year tsv> <out folder> <task> [arguments]
+
+# code/134_metro_arrival.R
+Rscript code/134_metro_arrival.R <data/strengthen> <t404 county-year tsv> <state totals folder> <out> <part> est
+Rscript code/134_metro_arrival.R <data/strengthen> <t404 county-year tsv> <state totals folder> <out> <part> boot <first> <last>       (draws of whole states)
+Rscript code/134_metro_arrival.R <data/strengthen> <t404 county-year tsv> <state totals folder> <out> <part> sum
+
+# code/134b_metro_county_effects.R
+Rscript code/134b_metro_county_effects.R <data/strengthen> <all-drug county-year tsv> <out> est
+Rscript code/134b_metro_county_effects.R <data/strengthen> <all-drug county-year tsv> <out> boot <first> <last> [way] (draws of whole states; only one way of fitting if it is named)
+Rscript code/134b_metro_county_effects.R <data/strengthen> <all-drug county-year tsv> <out> sum
+
+# code/136_v56_tables.py
+python3.13 -I code/136_v56_tables.py <paper folder's out_ref> <paper/supplement_tables_o.tex>

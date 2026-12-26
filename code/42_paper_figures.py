@@ -30,7 +30,8 @@ def pair_handles(names):
 plt.rcParams.update({"font.size": 7.5, "axes.titlesize": 8, "axes.labelsize": 7.5, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
                      "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2, "text.color": INK, "font.family": "DejaVu Sans",
                      "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
-CELLS = [("1", "Hidden cells 1"), ("5", "Hidden cells 5"), ("9", "Hidden cells 9"), ("imputed", "Imputed")]
+# 2026-12-24: no value chosen for hidden counts leads, and one value for every hidden count is the check
+CELLS = [("none", "No value chosen"), ("1", "Hidden counts 1"), ("5", "Hidden counts 5"), ("9", "Hidden counts 9")]
 
 
 PROBLEMS = []
@@ -136,13 +137,14 @@ def figure1(o, d):
                 continue
             st = PAIR[pred]
             xs = [vals[(pred, c)][j] for c, _ in CELLS]
-            yy = j + (k - 0.5) * 0.32
+            yy = j + (k - 0.5) * 0.32 if j == 0 else j      # rows with one block sit beside their label
             b.plot([min(xs), max(xs)], [yy, yy], color=MID, lw=1.3, ls=st["ls"])
-            b.scatter(xs, [yy] * len(xs), marker=st["marker"], s=18, zorder=3, facecolor=st["face"], edgecolor=DARK, linewidth=0.8)
+            b.scatter(xs[1:], [yy] * (len(xs) - 1), marker=st["marker"], s=7, zorder=3, facecolor=st["face"], edgecolor=DARK, linewidth=0.6)      # hidden counts at 1, 5 and 9
+            b.scatter(xs[:1], [yy], marker=st["marker"], s=34, zorder=4, facecolor=st["face"], edgecolor=DARK, linewidth=0.9)                    # no value chosen
     b.axvline(0, color=INK2, lw=0.8)
     b.set_yticks(range(3), cols)
     b.invert_yaxis()
-    b.set_xlim(-8, 38)
+    b.set_xlim(-6, 20)
     b.set_xlabel("Variance removed beyond age, race, size,\nurban class and prescribing (%)")
     b.set_title("B. What economic distress and connectivity explain", loc="left")
     b.legend(handles=pair_handles(("Economic distress", "Connectivity")), frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2, handletextpad=0.4, handlelength=2.4)
@@ -161,22 +163,26 @@ def figure2(o, d):
     for run, lab in (("half-year clock, net of calendar", "County effects"), ("half-year clock, stacked", "Stacked by arrival cohort")):
         for _, t in s[s.run == run].iterrows():
             rows.append(dict(design=lab, pred="Economic distress" if t.term == "econ_distress" else "Interstate access", hidden=str(t.bound), b=t.b, se=t.se))
-    for spec, lab in (("post_both", "Multilevel, no calendar slopes"), ("cal_both", "Multilevel, calendar slopes")):
+    for spec, lab in (("post_both", "Multilevel, no\nyear-specific slopes"), ("cal_both", "Multilevel,\nyear-specific slopes")):
         for _, t in m[m.spec == spec].iterrows():
-            if t.cell in ("1", "5", "9", "imputed"):
+            if t.cell in ("none", "1", "5", "9"):
                 rows.append(dict(design=lab, pred="Economic distress" if t.term.startswith("distress") else "Interstate access", hidden=t.cell, b=t.b, se=t.se))
+    q = pd.read_csv(o / "ref_no_fill_bootstrap.csv").query("design == 'paper'").est      # the county design with no value chosen, with the interval of its state bootstrap (code/112, Table S62)
+    est = pd.read_csv(o / "ref_no_fill_arrival.csv").query("design == 'paper'").b.iloc[0]
+    rows.append(dict(design="County effects", pred="Economic distress", hidden="none", b=est, lo=q.quantile(.025), hi=q.quantile(.975)))
     k = pd.DataFrame(rows)
+    k["lo"], k["hi"] = k.lo.fillna(k.b - 1.96 * k.se), k.hi.fillna(k.b + 1.96 * k.se)
     designs = list(dict.fromkeys(k.design))
     fig, ax = plt.subplots(figsize=(5.4, 3.0))
-    order = {"1": 0, "3": 1, "5": 2, "9": 3, "imputed": 4}
+    order = {"none": 0, "1": 1, "3": 2, "5": 3, "9": 4}
     for i, dsg in enumerate(designs):
         for p, off in (("Economic distress", 0.0),):   # 2026-11-19: the interstate gradient is in the Supplement
             st = PAIR[p]
             t = k[(k.design == dsg) & (k.pred == p)].sort_values("hidden", key=lambda x: x.map(order))
             n = len(t)
             ys = i + off + np.linspace(-0.2, 0.2, n)
-            ax.hlines(ys, t.b - 1.96 * t.se, t.b + 1.96 * t.se, color=MID, lw=0.9, linestyles=[st["ls"]])
-            ax.scatter(t.b, ys, marker=st["marker"], s=15, zorder=3, facecolor=st["face"], edgecolor=DARK, linewidth=0.7)
+            ax.hlines(ys, t.lo, t.hi, color=MID, lw=0.9, linestyles=[st["ls"]])
+            ax.scatter(t.b, ys, marker=st["marker"], s=[26 if h == "none" else 15 for h in t.hidden], zorder=3, facecolor=["white" if h == "none" else st["face"] for h in t.hidden], edgecolor=DARK, linewidth=0.8)
     ax.axvline(0, color=INK2, lw=0.8)
     ax.set_yticks(range(len(designs)), designs)
     ax.invert_yaxis()

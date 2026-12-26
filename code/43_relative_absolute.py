@@ -35,8 +35,20 @@ def summarize(setting, period, bound, deaths, py, x, parent, rows):
     fe = pd.get_dummies(df.p, dtype=float).to_numpy()
     rate = (df.d / df.py).to_numpy()
     f = eu.ppml(rate / rate.mean(), np.column_stack([v, fe]), (df.py / df.py.mean()).to_numpy(), pd.factorize(df.p)[0])
+    # 2026-12-23: the absolute slope within states or regions, in deaths per 100,000 a year per SD of hardship.
+    # Weighted least squares of the rate on the same regressors with population weights; errors clustered by state or region, G/(G-1).
+    X = np.column_stack([v, fe])
+    w = df.py.to_numpy()
+    y5 = rate * 1e5
+    A = np.linalg.pinv((X * w[:, None]).T @ X)
+    ba = A @ (X * w[:, None]).T @ y5
+    lab = pd.factorize(df.p)[0]
+    sg = np.zeros((lab.max() + 1, X.shape[1]))
+    np.add.at(sg, lab, X * (w * (y5 - X @ ba))[:, None])
+    G = lab.max() + 1
+    sea = np.sqrt(np.diag(A @ (sg.T @ sg * G / (G - 1)) @ A))
     rows.append(dict(setting=setting, period=period, hidden=bound, rate_all=deaths.sum() / py.sum() * 1e5, **{f"q{k + 1}": r[k] for k in range(5)},
-                     ratio_q5_q1=r[4] / r[0], diff_q5_q1=r[4] - r[0], slope=f.params[0], se=f.bse[0]))
+                     ratio_q5_q1=r[4] / r[0], diff_q5_q1=r[4] - r[0], slope=f.params[0], se=f.bse[0], abs_slope=ba[0], abs_se=sea[0]))
 
 
 def us(onea, rows):
