@@ -103,7 +103,7 @@ def figure1(o, d):
     v = pd.read_csv(o / "multilevel_us_variance.csv", dtype={"cell": str})
     v = v[(v.panel == "windows") & (v.spec == "base")].set_index("cell")
     fig, (a, b) = plt.subplots(1, 2, figsize=(7.1, 2.6), gridspec_kw=dict(width_ratios=[1.05, 1], wspace=0.55))
-    parts = [("time", "National time"), ("state", "State"), ("market", "Drug market"), ("county", "County"), ("place_by_time", "Place by time")]
+    parts = [("time", "National path"), ("state", "State"), ("market", "Heroin market"), ("county", "County"), ("place_by_time", "Place by time")]
     for i, (c, lab) in enumerate(CELLS):
         left = 0
         for k, name in parts:
@@ -126,7 +126,7 @@ def figure1(o, d):
     r = r[(r.panel == "windows") & (r["from"] == "ctl")].set_index(["cell", "to"])
     y = v_years = pd.read_csv(o / "multilevel_us_variance.csv", dtype={"cell": str})
     y = y[y.panel == "years"].set_index(["cell", "spec"])
-    cols = ["Lasting differences\nbetween places", "State-by-year,\nafter fentanyl", "Market-by-year,\nafter fentanyl"]
+    cols = ["Lasting differences\nbetween places", "State-by-year,\nafter fentanyl", "Heroin market\nby year,\nafter fentanyl"]
     vals = {}
     for c, _ in CELLS:
         vals[("Economic distress", c)] = [r.loc[(c, "distress"), "lasting_place"], 100 * (1 - y.loc[(c, "post_distress"), "st.tf"] / y.loc[(c, "post_ctl"), "st.tf"]), 100 * (1 - y.loc[(c, "post_distress"), "market.tf"] / y.loc[(c, "post_ctl"), "market.tf"])]

@@ -268,9 +268,9 @@ def pooled(ref, h):
             rows.append([pl.replace("-", "--") if first else "", ("Both periods together" if md.startswith("across") else "One period") if first else "",
                          f"{100 * r.hidden_share:.0f}" if first else "", "No value" if first else str(r["at"]), f"{100 * r.state_share:.0f}", f"{100 * r.market_share:.0f}", f"{100 * r.county_share:.0f}"])
         rows.append("MID")
-    return table("The split of lasting differences between places among states, drug markets and counties, in deaths summed over eleven years, which hide fewer counties, and in two three-year windows (\\% of the variance between places).",
+    return table("The split of lasting differences between places among states, heroin markets and counties, in deaths summed over eleven years, which hide fewer counties, and in two three-year windows (\\% of the variance between places).",
                  "tab:s_pooled", "llrrrrr", "Years & Model & Hidden (\\%) & Hidden at & State & Market & County", rows[:-1],
-                 "Cross-classified Poisson models of all overdose deaths with random intercepts for state, drug market and county and log person-years as offset; for both periods together, with period effects and "
+                 "Cross-classified Poisson models of all overdose deaths with random intercepts for state, heroin market and county and log person-years as offset; for both periods together, with period effects and "
                  "random period terms for each level, the shares are of the lasting parts. WONDER hides counts of 1--9; Hidden (\\%) is the share of county cells hidden. No value: a hidden count enters the likelihood as a number from 1 to 9. "
                  f"The paper's model of seven three-year windows, 45\\% hidden, gives states {main['none'][0]}\\% and counties {main['none'][1]}\\% with no value chosen, and {span7(0)}\\% and {span7(1)}\\% with hidden counts set to one value (Table~\\ref{{tab:s_shares}}). The shares are point estimates without intervals.")
 

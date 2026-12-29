@@ -59,7 +59,7 @@ def main(o, d):
         group = lambda lab: [f"\\multicolumn{{{n + 1}}}{{@{{}}l}}{{{lab}}}"]
         rows = [group("Added terms, log rate per SD (SE)")] + added
         rows += [group("Variance, log scale")]
-        for lab, k in (("National path", "var_time"), ("State", "st"), ("Drug market", "market.1"), ("County", "fips"),
+        for lab, k in (("National path", "var_time"), ("State", "st"), ("Heroin market", "market.1"), ("County", "fips"),
                        (f"State $\\times$ {t}", "st.tf"), (f"Market $\\times$ {t}", "market.tf"), (f"County $\\times$ {t}", "fips.tf")):
             rows.append([f"\\quad {lab}"] + [dec(v.loc[(panel, "none", s), k], 4) for s in specs])
         rows += [group("Share of variance, \\%")]
@@ -75,19 +75,23 @@ def main(o, d):
 
     lasting = [["", "(1)", "(2)", "(3)", "(4)"], ["Model", "Window effects", "(1) + controls", "(2) + economic distress", "(2) + connectivity"], "MID"]
     lasting += block("windows", ["base", "ctl", "distress", "connect"], "window",
-                     [("Lasting place", "lasting_place"), ("State", "state"), ("Drug market", "market"), ("County", "county"), ("Place $\\times$ window", "place_by_time")],
+                     [("Lasting place", "lasting_place"), ("State", "state"), ("Heroin market", "market"), ("County", "county"), ("Place $\\times$ window", "place_by_time")],
                      [["\\quad Economic distress", "", "", coef("windows", "distress", "distress"), ""],
                       ["\\quad Interstate access", "", "", "", coef("windows", "connect", "interstate")],
                       ["\\quad Nearness to a mail facility", "", "", "", coef("windows", "connect", "mail_near")]])
     # 2026-11-11, version 7: the ranges across hidden-count treatments and the bootstrap left the note, since the text gives
     # them (Tables S3-S5 hold every value); the states named as the 48 contiguous states and the District of Columbia.
-    note_l = ("Cross-classified Poisson models with log person-years as the offset and random intercepts for state, drug market and county, each also by window; "
+    # version 63: the 12% of the text beside this table's 15.8%
+    whole = 100 * (v.loc[("windows", "none", "ctl"), "var_lasting"] - v.loc[("windows", "none", "distress"), "var_lasting"]) / v.loc[("windows", "none", "base"), "var_lasting"]
+    of_all = f"The {pct(r.loc[('windows', 'none', 'ctl', 'distress'), 'lasting_place'])}\\% for economic distress is {pct(whole)}\\% of the lasting variance in model 1. "
+    note_l = ("Cross-classified Poisson models with log person-years as the offset and random intercepts for state, regional heroin market and county, each also by window; "
               "the county-by-window term is observation-level. The four models share the sample, outcome and random effects, with no value chosen for hidden counts. "
               "Model 2 adds the controls, and models 3 and 4 each add one block to model 2: economic distress, or connectivity. "
               "National path is the variance of the window effects, and shares are of it plus all random intercepts, on the log scale. The lasting share, "
               "state plus market plus county, is also the correlation between two windows of a county. Variance removed is $1-\\sigma^2_{\\text{with}}/\\sigma^2_{\\text{without}}$, "
               "relative to the model each one adds to, and a negative value means a larger component. "
-              "3,055 counties in the 48 contiguous states and the District of Columbia, and 22 drug markets: 21,385 county-windows, 45\\% of them with hidden counts.")
+              + of_all +
+              "3,055 counties in the 48 contiguous states and the District of Columbia, and 22 regional heroin markets: 21,385 county-windows, 45\\% of them with hidden counts.")
 
     # 2026-11-19: connectivity after arrival, model 7, moved to the Supplement under the rule shared with the companion county study
     timing = [["", "(5)", "(6)"], ["Model", "Controls $\\times$ after", "(5) + economic distress $\\times$ after"], "MID"]
@@ -99,7 +103,7 @@ def main(o, d):
               "and the controls interacted with it, and model 6 adds economic distress interacted with After. "
               "The two models share the sample, outcome and random effects, with no value chosen for hidden counts. Shares and variance removed are as in "
               "Table~\\ref{tab:mlm_lasting}, relative to model 5. Both leave out year-specific slopes on the predictors, which Fig.~\\ref{fig:arrival} and Table S8 add; connectivity after arrival is in Table S5. "
-              "3,055 counties in the 48 contiguous states and the District of Columbia, and 22 drug markets: 33,605 county-years, 37\\% of them with hidden counts.")
+              "3,055 counties in the 48 contiguous states and the District of Columbia, and 22 regional heroin markets: 33,605 county-years, 37\\% of them with hidden counts.")
 
     d = pathlib.Path(d)
     (d / "table_mlm_lasting.tex").write_text(float_table(

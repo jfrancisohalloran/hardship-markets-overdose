@@ -215,6 +215,7 @@ def main(ref, h):
     D = {s: x(s, DEP) for s in ("ctl_t", "distress_t", "connect_t", "both_t")}
     d = pd.DataFrame({"time": x("base", ["time"]) / tot, "lasting_place": L["base"] / tot, "place_by_time": x("base", DEP) / tot, **{k: x("base", [k]) / tot for k in LAST + DEP}, **{f"{k}_of_lasting": x("base", [k]) / L["base"] for k in LAST},
                       "controls_lasting": 1 - L["ctl"] / L["base"], **{f"{s}_lasting": 1 - L[s] / L["ctl"] for s in ("distress", "connect", "early", "all")}, "distress_of_all_lasting": (L["ctl"] - L["distress"]) / L["base"],
+                      **{f"distress_of_all_at_{k}": (x("ctl", [k]) - x("distress", [k])) / L["base"] for k in LAST}, "distress_of_county": 1 - x("distress", ["county"]) / x("ctl", ["county"]),
                       **{f"{s}_place_time": 1 - D[s] / D["ctl_t"] for s in ("distress_t", "connect_t", "both_t")}}) * 100
     s = w.loc["base"]
     assert max(abs(d.loc[0, "lasting_place"] - 100 * s[LAST].sum() / s[["time"] + LAST + DEP].sum()), abs(d.loc[0, "distress_lasting"] - removed(w, "ctl", "distress", LAST))) < .05, "draw 0 is not the data"

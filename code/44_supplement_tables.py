@@ -94,10 +94,14 @@ def variance(o):
     rows.append(row("Controls (age, race, size, urban class, prescribing)", [100 * (1 - lv[c, "ctl"] / lv[c, "base"]) for c in CELLS], "controls_lasting"))
     for to, lab, bk in (("distress", "Economic distress", "distress_lasting"), ("connect", "Connectivity (interstate, mail)", "connect_lasting"), ("early", "Earlier deaths", "early_lasting"), ("all", "All three", "all_lasting")):
         rows.append(row(lab, [r.loc[(c, "ctl", to), "lasting_place"] for c in CELLS], bk))
-    rows += ["MID", row("Economic distress, \\% of all lasting variance", [100 * (lv[c, "ctl"] - lv[c, "distress"]) / lv[c, "base"] for c in CELLS], "distress_of_all_lasting"), "MID"]
+    rows += ["MID", row("Economic distress, \\% of all lasting variance", [100 * (lv[c, "ctl"] - lv[c, "distress"]) / lv[c, "base"] for c in CELLS], "distress_of_all_lasting")]
+    # version 63: where that share lies, and the share of the differences among counties of one state and market
+    for lab, k, bk in (("\\quad of which between states, points", "st", "distress_of_all_at_state"), ("\\quad of which between counties of a state and market, points", "fips", "distress_of_all_at_county")):
+        rows.append(row(lab, [100 * (w.loc[(c, "ctl"), k] - w.loc[(c, "distress"), k]) / lv[c, "base"] for c in CELLS], bk))
+    rows += [row("Economic distress, \\% of the county variance the controls leave", [100 * (1 - w.loc[(c, "distress"), "fips"] / w.loc[(c, "ctl"), "fips"]) for c in CELLS], "distress_of_county"), "MID"]
     for to, lab, bk in (("distress_t", "Economic distress by window", "distress_t_place_time"), ("connect_t", "Connectivity by window", "connect_t_place_time"), ("both_t", "Both by window", "both_t_place_time")):
         rows.append(row(lab + ", place $\\times$ time", [r.loc[(c, "ctl_t", to), "place_by_time"] for c in CELLS], bk))
-    t2 = table("Variance removed (\\%) when each predictor is added. Upper rows: lasting differences between places, beyond the controls (the controls row is relative to the model with no predictors). Middle row: the variance economic distress removes beyond the controls, as a share of the lasting variance in the model with no predictors. Lower rows: place $\\times$ time variance, when each predictor is allowed to vary by window.",
+    t2 = table("Variance removed (\\%) when each predictor is added. Upper rows: lasting differences between places, beyond the controls (the controls row is relative to the model with no predictors). Middle rows: the variance economic distress removes beyond the controls, as a share of the lasting variance in the model with no predictors, with the parts of it that lie between states and between counties, and as a share of the county variance that the controls leave. Lower rows: place $\\times$ time variance, when each predictor is allowed to vary by window.",
                "tab:s_removed", "lrrrrr", "Added & No value & 95\\% interval & Hidden 1 & 5 & 9", rows,
                "A negative value means a larger component. " + NOVAL + " Intervals as in Table~\\ref{tab:s_shares}. Earlier deaths are 1985--1998 overdose deaths, with their hidden counts set to 1 or 9 in those two columns and, in the others, the mean of the two standardized log rates.", size="\\scriptsize")
     y = v[v.panel == "years"].set_index(["cell", "spec"])
@@ -292,7 +296,7 @@ def ladder(o):
         """The outcome without its value for hidden counts, and that value; the United Kingdom's regions end in 2018."""
         x, _, h = r.outcome.replace("drug misuse", "drug use").partition(", hidden at ")
         return [signs(esc(x.replace("2011-2023", "2011-2018") if r.setting == "Europe: UK" else x)), h or "--"]
-    rows = [[esc(r.setting)] + deaths(r) + [signs(esc(r.scale)), esc(r.controls), f"{int(r.units):,}", f"{r.mean_pop / 1e3:,.0f}" if r.mean_pop > 10 else "--", num(r.rr, 2), num(r.se, 2)] for r in k.itertuples()]
+    rows = [[esc(r.setting)] + deaths(r) + [signs(esc(r.scale.replace("drug market", "heroin market"))), esc(r.controls), f"{int(r.units):,}", f"{r.mean_pop / 1e3:,.0f}" if r.mean_pop > 10 else "--", num(r.rr, 2), num(r.se, 2)] for r in k.itertuples()]
     t1 = table("The hardship link at every unit size each setting allows: Poisson rate ratio per SD of hardship within the parent units, with population weights.",
                "tab:s_ladder", "P{2.6cm}P{3.9cm}R{0.9cm}P{2.7cm}lrR{1.3cm}R{0.9cm}r", "Setting & Deaths & Hidden & Units & Controls & $n$ & Mean pop. (000s) & Rate ratio & SE", rows,
                "Each row standardizes hardship by its spread among that row's units within their parent units, so a standard deviation differs between rows. Standard errors are of the log coefficient. Units that are alone in their state or police force are left out: one US county, three commuting zones and one authority. Countries of Europe have rows of their own where they have five or more regions, and the rows for all countries use all 22, with the United Kingdom through 2018. Hidden: the value given to hidden US counts. Scotland has 29 councils here, against 31 elsewhere, because these rows use the published rate for 2015--2019, which is withheld for Na h-Eileanan Siar and Shetland (\\texttt{code/59\\_scotland\\_councils.py}). Controls: US, share 65+, non-Hispanic white share and log prescribing; England and Wales, age and ethnicity shares; both with log population and its square. Australia's estimate is unweighted, so its mean population is left blank.",
@@ -363,7 +367,7 @@ def blows(o):
     t2 = table("Import competition from China and overdose deaths across commuting zones: the log death rate per \\$1,000 of Autor, Dorn and Hanson's instrument for imports per worker.",
                "tab:s_trade", "lrrrrr", "Hidden & 2010--2021 & First-stage $F$ & 2010--2021, within markets & 1999--2001 & Change & Reading".replace(" & Reading", ""), rows,
                "Standard errors in parentheses and one-sided $p$, for more deaths, in brackets, from sign flips over states. The instrument is the growth of Chinese imports per worker to other high-income countries, 2000--2007. All columns have "
-               "census-division effects, except that the third has effects for the 22 drug markets. Change: from 1999--2001 to 2010--2021. Controls: Autor, Dorn and Hanson's for 2000 (manufacturing, college, foreign-born, female employment, routine "
+               "census-division effects, except that the third has effects for the 22 heroin markets. Change: from 1999--2001 to 2010--2021. Controls: Autor, Dorn and Hanson's for 2000 (manufacturing, college, foreign-born, female employment, routine "
                "work and offshorability), the shares aged 65 and over and non-Hispanic white, prescribing, and log population with its square and cube. Zones are weighted by population. "
                f"With the inference of \\citet{{adao2019}}, which lets zones with a similar mix of industries share shocks, the one-sided $p$ for 2010--2021 is {num(mix[1], 3)}, {num(mix[5], 3)} and {num(mix[9], 3)} with hidden counts at 1, 5 and 9.", size="\\scriptsize")
     m = pd.read_csv(o / "medicaid_results.csv")
@@ -403,7 +407,7 @@ def urban(o):
 def market(o):
     d = pd.read_csv(o / "market_distress_results.csv")
     rows = [[str(r.suppressed_as), bse(r.D1_beta, r.D1_se) + f" [{num(r.D1_p, 4)}]", bse(r.D0_beta, r.D0_se), bse(r.M1_beta, r.M1_se) + f" [{num(r.M1_p, 3)}]", num(r.M2_p, 3), f"{num(r.A, 2)} ({num(r.A_lo, 2)} to {num(r.A_hi, 2)})", num(r.A_placebo_pct, 2)] for r in d.itertuples()]
-    return table("Market supply test: all overdose deaths of 2010--2021 together, US counties. D1, economic distress within drug market (wild score bootstrap over states); D0, economic distress within state only; M1, the market's 2000--2003 heroin-supply score within state (permutation); M2, real market catchments against placebo catchments; A, the share of the economic distress coefficient that market effects remove.",
+    return table("Market supply test: all overdose deaths of 2010--2021 together, US counties. D1, economic distress within heroin market (wild score bootstrap over states); D0, economic distress within state only; M1, the market's 2000--2003 heroin-supply score within state (permutation); M2, real market catchments against placebo catchments; A, the share of the economic distress coefficient that market effects remove.",
                  "tab:s_market", "lrrrrrr", "Hidden & D1 & D0 & M1 & M2, $p$ & A (90\\% interval) & A, share of placebos below", rows,
                  "Poisson models with standard errors in parentheses, clustered by state, and one-sided $p$ in brackets. Controls: the shares aged 65 and over and non-Hispanic white, prescribing, urban class, log population with its square and cube, and in D1, D0 and M1 travel time to the market's city. A comes with its interval from resampled states and the share of placebo catchments that remove less. Economic distress keeps its gradient within markets, and neither the supply score nor the catchments explain deaths beyond chance.", size="\\scriptsize")
 
@@ -626,7 +630,7 @@ def division(o):
                 cells.append(new if k0 is None else f"{num(v.loc[(panel, c, spec0), k0], 1)} / {new}")
             rows.append([lab if k == "division" else "", kl] + cells)
         rows.append("MID")
-    return table("Shares of variance (\\%) with a Census-division intercept and division-by-time term added beside state and drug market: share without divisions / with them.",
+    return table("Shares of variance (\\%) with a Census-division intercept and division-by-time term added beside state and heroin market: share without divisions / with them.",
                  "tab:s_division", "llrrrr", "Model & Component & " + HEAD, rows[:-1],
                  "The nine Census divisions. Shares are of all variance in log death rates, as in Table~\\ref{tab:s_shares}. " + NOVAL, size="\\scriptsize")
 
@@ -682,7 +686,7 @@ def border(o):
     cells = CELLS
     rows = []
     for spec, lab in (("border", "Border travel time"), ("distress", "Economic distress"), ("border_distress", "Both")):
-        for part, pl in (("lasting place", "Lasting place"), ("state", "State"), ("market", "Drug market"), ("county", "County")):
+        for part, pl in (("lasting place", "Lasting place"), ("state", "State"), ("market", "Heroin market"), ("county", "County")):
             k = d[(d.spec == spec) & (d.part == part)].set_index("cell").removed
             rows.append([lab if part == "lasting place" else "", pl] + [num(k[c], 1) for c in cells])
         rows.append("MID")
@@ -838,7 +842,7 @@ def indiana(o):
             assert len(k) == 3, (spec, term)
             rows.append([head if i == 0 else "", lab] + [bse(k.b[v], k.se[v]) for v in (1, 5, 9)] + [f"[{num(k.lo[5])}, {num(k.hi[5])}]"])
     wide = lambda spec, term: ", ".join(f"{_end(r.lo_full)} to {_end(r.hi_full)}" for r in c[(c.spec == spec) & (c.term == term)].sort_values("fill").itertuples())
-    return table("Indiana's counties, with the drug market measured from state police laboratory records: economic distress and the market as predictors of overdose deaths and of their change (log rate per SD; standard errors in parentheses).",
+    return table("Indiana's counties, with the local drug market measured from state police laboratory records: economic distress and the market as predictors of overdose deaths and of their change (log rate per SD; standard errors in parentheses).",
                  "tab:s_in", "llrrrr", "Model & Term & Hidden 1 & 5 & 9 & 95\\% interval (5)", rows,
                  "Poisson models of all overdose deaths with person-years as the offset, 91 counties without Marion. Level: robust errors. Change: county and window effects, each term interacted with the later window, errors clustered by county. Market measures are log records per resident, standardized; fentanyl's share runs from 0 to 1 and is not standardized. "
                  f"With a small-sample correction that counts the county effects as parameters, the intervals at 1, 5 and 9 are {wide('C: change, with the market', 'late:H')} for the heroin market over the 91 counties, {wide('S: counties with F', 'late:H')} for it among the 45, and {wide('S: counties with F', 'late:F')} for fentanyl's share.",
@@ -924,9 +928,9 @@ def no_drug(o):
 
 
 def placebo_note(o):
-    """The drug markets against 200 placebo maps of random regions, with no value chosen."""
+    """The heroin markets against 200 placebo maps of random regions, with no value chosen."""
     k = pd.read_csv(o / "no_value_maps.csv").set_index("map").loc["market"]
-    return (f" With no value chosen, the drug markets' lasting variance was {k.variance:.4f}, against a median of {k.random_median:.4f} across {int(k.maps)} placebo maps of random regions, "
+    return (f" With no value chosen, the heroin markets' lasting variance was {k.variance:.4f}, against a median of {k.random_median:.4f} across {int(k.maps)} placebo maps of random regions, "
             f"and exceeded {int(k.beaten)} of the {int(k.maps)}.")
 
 
@@ -1030,7 +1034,7 @@ def sci_regions(o):
         "\\setlength{\\tabcolsep}{4pt}\\begin{tabular}{lrrrrrrrrrrrr}", "\\toprule",
         "Regions & \\multicolumn{4}{c}{Overdose} & \\multicolumn{4}{c}{Alcohol-induced} & \\multicolumn{4}{c}{Suicide} \\\\",
         " & No value & 1 & 5 & 9 & No value & 1 & 5 & 9 & No value & 1 & 5 & 9 \\\\", "\\midrule", *pb, "\\bottomrule", "\\end{tabular}",
-        "\\par\\vspace{0.3em}\\begin{minipage}{0.95\\textwidth}\\footnotesize A: the base cross-classified model of Table~\\ref{tab:s_shares} with the drug-market level replaced by each map; "
+        "\\par\\vspace{0.3em}\\begin{minipage}{0.95\\textwidth}\\footnotesize A: the base cross-classified model of Table~\\ref{tab:s_shares} with the heroin-market level replaced by each map; "
         "maps beaten: of the 200 placebo maps, how many have less regional variance, with no value chosen. " + NOVAL + " B: Poisson models of county deaths by underlying cause with random intercepts for state, region and county. "
         "Social ties: counties grouped by average linkage on the inverse of Meta's Social Connectedness Index; the placebo maps have about 22 regions each, so the contest with 10 or 50 regions is unequal; the last two columns set each map of ties against 200 placebo maps with its own number of regions.\\end{minipage}",
         "\\end{table}", ""])
